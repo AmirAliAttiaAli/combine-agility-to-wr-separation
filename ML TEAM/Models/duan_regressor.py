@@ -3,11 +3,6 @@ from sklearn.base import BaseEstimator, RegressorMixin, clone
 
 
 class DuanLog1pRegressor(BaseEstimator, RegressorMixin):
-    """Fits an estimator on log1p(y) and applies train-only Duan smearing on back-transform.
-
-    Corrects Jensen's inequality bias (expm1(E[log1p(y)|x]) < E[y|x]) so predictions
-    estimate the conditional arithmetic mean rather than the conditional median/geometric mean.
-    """
 
     def __init__(self, estimator, min_pred=0.0):
         self.estimator = estimator
