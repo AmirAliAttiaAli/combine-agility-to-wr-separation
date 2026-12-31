@@ -105,6 +105,21 @@ class TestBackendAPI(unittest.TestCase):
         )
         self.assertEqual(resp.status_code, 422)
 
+    def test_insights_live_data(self) -> None:
+        r1 = self.client.get("/insights/athletic-profile")
+        r2 = self.client.get("/insights/routes")
+        self.assertEqual(r1.status_code, 200)
+        d1 = r1.json()
+        self.assertEqual(d1["total_plays"], 37458)
+        self.assertEqual(d1["unique_wrs"], 104)
+        self.assertEqual(len(d1["features"]), 17)
+
+        self.assertEqual(r2.status_code, 200)
+        d2 = r2.json()
+        self.assertEqual(d2["total_plays"], 37458)
+        self.assertEqual(len(d2["routes"]), 12)
+        self.assertEqual(d2["routes"][0]["route_ran"], "SCREEN")
+
     def test_insights_503_when_missing(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
             with patch.object(main_module, "INSIGHTS_DIR", Path(tmpdir)):
@@ -112,25 +127,6 @@ class TestBackendAPI(unittest.TestCase):
                 r2 = self.client.get("/insights/routes")
                 self.assertEqual(r1.status_code, 503)
                 self.assertEqual(r2.status_code, 503)
-
-    def test_insights_200_when_present(self) -> None:
-        with tempfile.TemporaryDirectory() as tmpdir:
-            tmp_path = Path(tmpdir)
-            (tmp_path / "insights_athletic_profile.json").write_text(
-                json.dumps({"sample_size_plays": 37458, "unique_wrs": 104, "correlations": []}),
-                encoding="utf-8",
-            )
-            (tmp_path / "insights_routes.json").write_text(
-                json.dumps({"routes": [{"route_ran": "SLANT", "total_plays": 100}]}),
-                encoding="utf-8",
-            )
-            with patch.object(main_module, "INSIGHTS_DIR", tmp_path):
-                r1 = self.client.get("/insights/athletic-profile")
-                r2 = self.client.get("/insights/routes")
-                self.assertEqual(r1.status_code, 200)
-                self.assertEqual(r1.json()["unique_wrs"], 104)
-                self.assertEqual(r2.status_code, 200)
-                self.assertEqual(r2.json()["routes"][0]["route_ran"], "SLANT")
 
 
 if __name__ == "__main__":

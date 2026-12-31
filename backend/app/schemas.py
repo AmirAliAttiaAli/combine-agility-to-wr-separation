@@ -74,3 +74,66 @@ class HealthResponse(BaseModel):
     status: str
     model_loaded: bool
     model_name: str | None = None
+
+
+class ScatterPoint(BaseModel):
+    nfl_id: int
+    display_name: str
+    x: float
+    mean_separation: float
+    play_count: int
+
+
+class AthleticFeatureInsight(BaseModel):
+    feature: str
+    label: str
+    category: Literal["traditional", "ngs", "sensor_tracking"]
+    unit: str
+    unique_wrs: int
+    missing_wrs: int
+    total_plays: int
+    feature_mean: float | None = None
+    feature_std: float | None = None
+    feature_min: float | None = None
+    feature_max: float | None = None
+    player_level_pearson_r: float | None = None
+    player_level_pearson_p: float | None = None
+    player_level_spearman_rho: float | None = None
+    player_level_spearman_p: float | None = None
+    scatter_points: list[ScatterPoint]
+
+
+class AthleticProfileInsightsResponse(BaseModel):
+    target: str
+    analysis_unit: str
+    total_plays: int
+    unique_wrs: int
+    overall_mean_separation: float
+    overall_median_separation: float
+    overall_std_separation: float
+    features: list[AthleticFeatureInsight]
+    limitations: list[str]
+
+
+class RouteStat(BaseModel):
+    route_ran: str
+    total_plays: int
+    unique_wrs: int
+    mean: float
+    median: float
+    std: float
+    p25: float
+    p75: float
+    min: float
+    max: float
+    small_sample_flag: bool
+
+
+class RouteInsightsResponse(BaseModel):
+    target: str
+    total_plays: int
+    excluded_missing_count: int
+    unique_wrs: int
+    small_sample_rule: str
+    routes: list[RouteStat]
+    limitations: list[str]

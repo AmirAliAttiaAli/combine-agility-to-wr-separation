@@ -339,13 +339,50 @@ Returns precomputed analysis outputs for **Football Insight 1 (Athletic Profile 
 
 #### Responses
 
-- **`200 OK`** — JSON object containing precomputed Insight 1 metrics, chart series, sample/player counts, and limitations.
-- **`503 Service Unavailable`** — Returned until the analytics team provides `insights_athletic_profile.json`:
+- **`200 OK`**
   ```json
   {
-    "detail": "Precomputed athletic-profile insights data not available yet (insights_athletic_profile.json not found)."
+    "target": "separation_at_pass_forward",
+    "analysis_unit": "player_level_mean_separation (nfl_id)",
+    "total_plays": 37458,
+    "unique_wrs": 104,
+    "overall_mean_separation": 3.0638,
+    "overall_median_separation": 2.57,
+    "overall_std_separation": 2.1869,
+    "features": [
+      {
+        "feature": "forty",
+        "label": "40-Yard Dash",
+        "category": "traditional",
+        "unit": "sec",
+        "unique_wrs": 98,
+        "missing_wrs": 6,
+        "total_plays": 35912,
+        "feature_mean": 4.469,
+        "feature_std": 0.0884,
+        "feature_min": 4.21,
+        "feature_max": 4.65,
+        "player_level_pearson_r": -0.145,
+        "player_level_pearson_p": 0.1541,
+        "player_level_spearman_rho": -0.1522,
+        "player_level_spearman_p": 0.1345,
+        "scatter_points": [
+          {
+            "nfl_id": 41233,
+            "display_name": "Example WR",
+            "x": 4.44,
+            "mean_separation": 3.12,
+            "play_count": 410
+          }
+        ]
+      }
+    ],
+    "limitations": [
+      "Correlations are computed at the WR player level (mean separation per nfl_id) to account for repeated plays."
+    ]
   }
   ```
+- **`503 Service Unavailable`** — Returned if `insights_athletic_profile.json` is missing.
 
 ---
 
@@ -360,13 +397,35 @@ Returns precomputed analysis outputs for **Football Insight 2 (Route-Specific Se
 
 #### Responses
 
-- **`200 OK`** — JSON object containing precomputed Insight 2 route summary table, distribution data, and limitations.
-- **`503 Service Unavailable`** — Returned until the analytics team provides `insights_routes.json`:
+- **`200 OK`**
   ```json
   {
-    "detail": "Precomputed route-specific insights data not available yet (insights_routes.json not found)."
+    "target": "separation_at_pass_forward",
+    "total_plays": 37458,
+    "excluded_missing_count": 0,
+    "unique_wrs": 104,
+    "small_sample_rule": "total_plays < 500 or unique_wrs < 30",
+    "routes": [
+      {
+        "route_ran": "SCREEN",
+        "total_plays": 1130,
+        "unique_wrs": 93,
+        "mean": 6.5239,
+        "median": 6.49,
+        "std": 2.948,
+        "p25": 4.35,
+        "p75": 8.62,
+        "min": 0.12,
+        "max": 18.4,
+        "small_sample_flag": false
+      }
+    ],
+    "limitations": [
+      "Route-level separation differences reflect play design, defender cushion, and player mix rather than causal route effects."
+    ]
   }
   ```
+- **`503 Service Unavailable`** — Returned if `insights_routes.json` is missing.
 
 ---
 

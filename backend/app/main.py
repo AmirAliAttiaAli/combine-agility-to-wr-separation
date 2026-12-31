@@ -18,10 +18,12 @@ from app.config import (
 )
 from app.model_loader import model_bundle
 from app.schemas import (
+    AthleticProfileInsightsResponse,
     BatchPredictionRequest,
     BatchPredictionResponse,
     HealthResponse,
     PredictionResponse,
+    RouteInsightsResponse,
     SeparationFeatures,
 )
 
@@ -103,11 +105,19 @@ def _load_insights_json(filename: str, insight_label: str) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-@app.get("/insights/athletic-profile", tags=["Insights"])
+@app.get(
+    "/insights/athletic-profile",
+    response_model=AthleticProfileInsightsResponse,
+    tags=["Insights"],
+)
 def get_athletic_profile_insights() -> dict[str, Any]:
     return _load_insights_json(ATHLETIC_INSIGHTS_FILENAME, "athletic-profile insights")
 
 
-@app.get("/insights/routes", tags=["Insights"])
+@app.get(
+    "/insights/routes",
+    response_model=RouteInsightsResponse,
+    tags=["Insights"],
+)
 def get_route_insights() -> dict[str, Any]:
     return _load_insights_json(ROUTE_INSIGHTS_FILENAME, "route-specific insights")
