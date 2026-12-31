@@ -1,9 +1,14 @@
 from __future__ import annotations
 
+import json
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
+import app.main as main_module
 from app.main import app
 
 
@@ -58,7 +63,7 @@ class TestBackendAPI(unittest.TestCase):
         resp = self.client.post("/predict", json=SAMPLE_PAYLOAD)
         self.assertEqual(resp.status_code, 200)
         data = resp.json()
-        self.assertGreaterEqual(data["predicted_separation_yards"], 0.0)
+        self.assertEqual(data["predicted_separation_yards"], 2.9335)
         self.assertEqual(data["winning_track"], "trad_plus_context")
 
     def test_predict_with_missing_combine_fields(self) -> None:
@@ -67,7 +72,21 @@ class TestBackendAPI(unittest.TestCase):
             json={"cushion": 6.0, "route_ran": "GO"},
         )
         self.assertEqual(resp.status_code, 200)
-        self.assertGreaterEqual(resp.json()["predicted_separation_yards"], 0.0)
+        self.assertEqual(resp.json()["predicted_separation_yards"], 2.3317)
+
+    def test_predict_partial_hitch(self) -> None:
+        resp = self.client.post(
+            "/predict",
+            json={
+                "combine_height": 71.0,
+                "combine_weight": 190.0,
+                "forty": 4.38,
+                "cushion": 7.5,
+                "route_ran": "HITCH",
+            },
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.json()["predicted_separation_yards"], 3.0785)
 
     def test_predict_batch(self) -> None:
         resp = self.client.post(
@@ -85,6 +104,33 @@ class TestBackendAPI(unittest.TestCase):
             json={"cushion": 5.0, "route_ran": "INVALID_ROUTE"},
         )
         self.assertEqual(resp.status_code, 422)
+
+    def test_insights_503_when_missing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            with patch.object(main_module, "INSIGHTS_DIR", Path(tmpdir)):
+                r1 = self.client.get("/insights/athletic-profile")
+                r2 = self.client.get("/insights/routes")
+                self.assertEqual(r1.status_code, 503)
+                self.assertEqual(r2.status_code, 503)
+
+    def test_insights_200_when_present(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp_path = Path(tmpdir)
+            (tmp_path / "insights_athletic_profile.json").write_text(
+                json.dumps({"sample_size_plays": 37458, "unique_wrs": 104, "correlations": []}),
+                encoding="utf-8",
+            )
+            (tmp_path / "insights_routes.json").write_text(
+                json.dumps({"routes": [{"route_ran": "SLANT", "total_plays": 100}]}),
+                encoding="utf-8",
+            )
+            with patch.object(main_module, "INSIGHTS_DIR", tmp_path):
+                r1 = self.client.get("/insights/athletic-profile")
+                r2 = self.client.get("/insights/routes")
+                self.assertEqual(r1.status_code, 200)
+                self.assertEqual(r1.json()["unique_wrs"], 104)
+                self.assertEqual(r2.status_code, 200)
+                self.assertEqual(r2.json()["routes"][0]["route_ran"], "SLANT")
 
 
 if __name__ == "__main__":

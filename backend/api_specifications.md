@@ -28,6 +28,8 @@ This document is the complete contract for the **WR Separation Prediction Backen
 | `GET` | `/metadata` | Model info, test metrics, input columns, valid `route_ran` values | None | None | None |
 | `POST` | `/predict` | Predict separation (yards) for a single play | None | None | `SeparationFeatures` JSON |
 | `POST` | `/predict/batch` | Predict separation (yards) for 1–1,000 plays | None | None | `BatchPredictionRequest` JSON |
+| `GET` | `/insights/athletic-profile` | Precomputed Football Insight 1 (Combine & tracking vs. separation) | None | None | None |
+| `GET` | `/insights/routes` | Precomputed Football Insight 2 (Route-level separation stats) | None | None | None |
 
 ---
 
@@ -236,7 +238,7 @@ All fields are **optional** (`null` or omitted fields are handled natively by XG
 - **`200 OK`**
   ```json
   {
-    "predicted_separation_yards": 2.8412,
+    "predicted_separation_yards": 2.9335,
     "model_name": "XGBoost (log1p Duan)",
     "winning_track": "trad_plus_context"
   }
@@ -326,9 +328,66 @@ Runs predictions for multiple plays in a single request (e.g., comparing all 12 
 
 ---
 
-## 4. Important Frontend UX & Domain Notes
+### 3.5 `GET /insights/athletic-profile`
 
-1. **Do not send `*_missing` flags unless overriding:** The frontend can simply send `null` (or omit) any unknown Combine drill (e.g., `three_cone: null`). The backend automatically sets `three_cone_missing = 1`.
+Returns precomputed analysis outputs for **Football Insight 1 (Athletic Profile vs. NFL Separation)** so the frontend can render correlation summaries, scatter/trend charts, sample sizes, unique-WR counts, and football findings without running heavy queries in the UI.
+
+- **Query Parameters:** None
+- **Path Parameters:** None
+- **Request Body:** None
+- **Backing File:** `backend/data/insights_athletic_profile.json` (override path via `INSIGHTS_DIR` env var)
+
+#### Responses
+
+- **`200 OK`** — JSON object containing precomputed Insight 1 metrics, chart series, sample/player counts, and limitations.
+- **`503 Service Unavailable`** — Returned until the analytics team provides `insights_athletic_profile.json`:
+  ```json
+  {
+    "detail": "Precomputed athletic-profile insights data not available yet (insights_athletic_profile.json not found)."
+  }
+  ```
+
+---
+
+### 3.6 `GET /insights/routes`
+
+Returns precomputed analysis outputs for **Football Insight 2 (Route-Specific Separation)** — per-route (`route_ran`) play counts, unique WR counts, mean, median, std, P25, P75, small-sample flags, distribution chart data, and football findings.
+
+- **Query Parameters:** None
+- **Path Parameters:** None
+- **Request Body:** None
+- **Backing File:** `backend/data/insights_routes.json` (override path via `INSIGHTS_DIR` env var)
+
+#### Responses
+
+- **`200 OK`** — JSON object containing precomputed Insight 2 route summary table, distribution data, and limitations.
+- **`503 Service Unavailable`** — Returned until the analytics team provides `insights_routes.json`:
+  ```json
+  {
+    "detail": "Precomputed route-specific insights data not available yet (insights_routes.json not found)."
+  }
+  ```
+
+---
+
+## 4. Verified Sample Test Cases (For Frontend E2E Verification)
+
+The frontend team can use these exact payloads against `POST /predict` to verify end-to-end integration against the locked model:
+
+| Case | Payload | Expected `predicted_separation_yards` |
+|---|---|---:|
+| **Complete Combine + `SLANT`** | `{"combine_height": 73.0, "combine_weight": 205.0, "hand_size": 9.5, "arm_length": 32.0, "wing_span": 77.0, "ten_yd_split": 1.52, "forty": 4.44, "vertical": 36.5, "broad_jump": 124.0, "three_cone": 6.88, "short_shuttle": 4.18, "bench_reps": 14.0, "ngs_athleticism_score": 82.0, "ngs_college_production_score": 78.0, "ngs_final_score": 80.0, "cushion": 5.5, "route_ran": "SLANT"}` | `2.9335` |
+| **Minimal Context-Only (`GO`, all Combine missing)** | `{"cushion": 6.0, "route_ran": "GO"}` | `2.3317` |
+| **Partial Combine + `HITCH`** | `{"combine_height": 71.0, "combine_weight": 190.0, "forty": 4.38, "cushion": 7.5, "route_ran": "HITCH"}` | `3.0785` |
+
+---
+
+## 5. Important Frontend UX & Domain Notes
+
+1. **Recommended UI Form Grouping:**
+   - **Primary Play Context Inputs:** `route_ran` (dropdown from `GET /metadata` -> `route_categories`) and `cushion` (numeric yards).
+   - **Optional Athletic / Combine Inputs:** Height, weight, hand size, arm length, wingspan, 10-yd split, 40-yd dash, vertical, broad jump, 3-cone, short shuttle, bench reps, and NGS scores. Leave blank/`null` if unknown.
+   - **Hidden / Auto-Derived Fields:** Do not expose `*_missing` flags in the UI form — the backend sets them automatically when the corresponding drill or `cushion` is `null`.
 2. **Route-conditional model:** Because the model uses `route_ran` and `cushion`, it evaluates expected separation *given* a route and snap cushion (rather than pre-draft-only projection).
 3. **Expected accuracy context (for UI tooltips/disclaimers):**
    - Play-level: `RMSE = 1.9231 yd`, `MAE = 1.4710 yd`, `R² = 0.2016` (play-by-play NFL tracking has high inherent variance due to unseen coverage/defender/QB timing).

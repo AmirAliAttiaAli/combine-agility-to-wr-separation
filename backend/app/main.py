@@ -1,12 +1,21 @@
 from __future__ import annotations
 
+import json
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.config import APP_TITLE, APP_VERSION, CORS_ORIGINS
+from app.config import (
+    APP_TITLE,
+    APP_VERSION,
+    ATHLETIC_INSIGHTS_FILENAME,
+    CORS_ORIGINS,
+    INSIGHTS_DIR,
+    ROUTE_INSIGHTS_FILENAME,
+)
 from app.model_loader import model_bundle
 from app.schemas import (
     BatchPredictionRequest,
@@ -82,3 +91,23 @@ def predict_batch(payload: BatchPredictionRequest) -> BatchPredictionResponse:
         model_name=model_bundle.metadata.get("winning_model", "unknown"),
         winning_track=model_bundle.metadata.get("winning_track", "unknown"),
     )
+
+
+def _load_insights_json(filename: str, insight_label: str) -> dict[str, Any]:
+    path: Path = INSIGHTS_DIR / filename
+    if not path.exists():
+        raise HTTPException(
+            status_code=503,
+            detail=f"Precomputed {insight_label} data not available yet ({filename} not found).",
+        )
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+@app.get("/insights/athletic-profile", tags=["Insights"])
+def get_athletic_profile_insights() -> dict[str, Any]:
+    return _load_insights_json(ATHLETIC_INSIGHTS_FILENAME, "athletic-profile insights")
+
+
+@app.get("/insights/routes", tags=["Insights"])
+def get_route_insights() -> dict[str, Any]:
+    return _load_insights_json(ROUTE_INSIGHTS_FILENAME, "route-specific insights")

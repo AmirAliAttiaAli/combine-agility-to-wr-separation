@@ -10,8 +10,9 @@ WORKDIR /app
 COPY backend/requirements.txt /app/requirements.txt
 RUN pip install --no-cache-dir -r /app/requirements.txt
 
-# Copy backend application and trained model bundle
+# Copy backend application, precomputed insights data, and trained model bundle
 COPY backend/app /app/app
+COPY backend/data /app/data
 COPY ["ML TEAM/Models/duan_regressor.py", "/app/models/duan_regressor.py"]
 COPY ["ML TEAM/Models/winning_model_pipeline.joblib", "/app/models/winning_model_pipeline.joblib"]
 COPY ["ML TEAM/Models/model_metadata.json", "/app/models/model_metadata.json"]
