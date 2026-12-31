@@ -1,23 +1,40 @@
 {
+  "branch": "feature/modeling_merge_Omar&Amir",
   "target": "separation_at_pass_forward",
+  "fit_data": "train+val (88 WRs, 31,946 rows)",
   "train_rows": 25173,
   "val_rows": 6773,
   "test_rows": 5512,
-  "train_players": 72,
-  "val_players": 16,
-  "test_players": 16,
   "train_iqr_upper_bound": 8.56681060791017,
+  "native_categorical_route_ran": true,
   "duan_log1p_smearing": true,
-  "winning_model_file": "best_trad_plus_context_pipeline.joblib",
+  "winning_model_file": "winning_model_pipeline.joblib",
   "winning_track": "trad_plus_context",
   "winning_model": "XGBoost (log1p Duan)",
+  "winning_params": {
+    "subsample": 0.7,
+    "reg_lambda": 10.0,
+    "n_estimators": 250,
+    "min_child_weight": 60,
+    "max_depth": 3,
+    "learning_rate": 0.03,
+    "colsample_bytree": 0.8
+  },
   "selection_criterion": "Lowest Train 5-fold GroupKFold OOF RMSE among Combine-inclusive tracks (zero test-set peeking)",
   "winning_model_test_metrics": {
-    "MAE": 1.4743,
-    "RMSE": 1.9263,
-    "R2": 0.1991,
-    "MedAE": 1.2153,
-    "Player_r": 0.825
+    "MAE": 1.471,
+    "MedAE": 1.2171,
+    "RMSE": 1.9231,
+    "R2": 0.2016,
+    "Bias": -0.0476,
+    "MAE_norm": 1.3831,
+    "RMSE_norm": 1.7224,
+    "R2_norm": 0.167,
+    "MAE_out": 5.6326,
+    "RMSE_out": 6.1933,
+    "Player_r": 0.7917,
+    "Player_rho": 0.7912,
+    "Player_MAE": 0.1808
   },
   "input_cols": [
     "combine_height",
@@ -49,7 +66,6 @@
     "Conditional handoff: route_ran is post-snap/route-level; confirm prediction timestamp before production use.",
     "cushion timestamp relative to prediction time still requires confirmation.",
     "119 raw WR Combine records vs 104 final WRs reconciliation remains open.",
-    "CV104 reuses train_df-tuned params (mild HP optimism); zero-leakage nested 5x3 CV is printed inline in the notebook.",
-    "Note: Context-Only HistGB (3 cols) slightly edged this model on the single 16-player test_df (RMSE 1.9199 vs 1.9263); see final_test_results.csv."
+    "Note: check final_test_results.csv to compare Context-Only (3 cols) vs Combine+Context on the single 16-player test set."
   ]
 }
