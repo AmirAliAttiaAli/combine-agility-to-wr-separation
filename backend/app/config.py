@@ -14,6 +14,7 @@ MODEL_FILENAME = os.getenv("MODEL_FILENAME", "winning_model_pipeline.joblib")
 METADATA_FILENAME = os.getenv("METADATA_FILENAME", "model_metadata.json")
 ATHLETIC_INSIGHTS_FILENAME = os.getenv("ATHLETIC_INSIGHTS_FILENAME", "insights_athletic_profile.json")
 ROUTE_INSIGHTS_FILENAME = os.getenv("ROUTE_INSIGHTS_FILENAME", "insights_routes.json")
+PLAYER_PRESETS_FILENAME = os.getenv("PLAYER_PRESETS_FILENAME", "player_presets.json")
 
 APP_TITLE = "WR Separation Prediction API"
 APP_VERSION = "1.0.0"

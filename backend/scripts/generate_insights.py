@@ -162,12 +162,72 @@ def build_route_insights(df: pd.DataFrame) -> dict:
     }
 
 
+COMBINE_PRESET_COLS: tuple[str, ...] = (
+    "combine_height",
+    "combine_weight",
+    "hand_size",
+    "arm_length",
+    "wing_span",
+    "ten_yd_split",
+    "forty",
+    "vertical",
+    "broad_jump",
+    "three_cone",
+    "short_shuttle",
+    "bench_reps",
+    "ngs_athleticism_score",
+    "ngs_college_production_score",
+    "ngs_final_score",
+)
+
+
+def build_player_presets(df: pd.DataFrame) -> dict:
+    """Build per-WR Combine presets so the frontend can auto-fill prediction forms."""
+    agg_dict: dict[str, tuple[str, str]] = {
+        "display_name": ("display_name", "first"),
+        "draft_year": ("draft_year", "first"),
+        "play_count": ("separation_at_pass_forward", "size"),
+        "mean_separation": ("separation_at_pass_forward", "mean"),
+        "avg_cushion": ("cushion", "mean"),
+    }
+    for col in COMBINE_PRESET_COLS:
+        if col in df.columns:
+            agg_dict[col] = (col, "first")
+
+    grouped = df.groupby("nfl_id", as_index=False).agg(**agg_dict)
+    grouped = grouped.sort_values("display_name", kind="mergesort")
+
+    players = []
+    for row in grouped.itertuples(index=False):
+        combine_features = {}
+        for col in COMBINE_PRESET_COLS:
+            val = getattr(row, col, np.nan)
+            combine_features[col] = round(float(val), 4) if pd.notna(val) else None
+
+        draft_val = getattr(row, "draft_year", np.nan)
+        avg_cushion = getattr(row, "avg_cushion", np.nan)
+        players.append(
+            {
+                "nfl_id": int(row.nfl_id),
+                "display_name": str(row.display_name),
+                "draft_year": int(draft_val) if pd.notna(draft_val) else None,
+                "play_count": int(row.play_count),
+                "mean_separation": round(float(row.mean_separation), 4),
+                "avg_cushion": round(float(avg_cushion), 4) if pd.notna(avg_cushion) else None,
+                "combine_features": combine_features,
+            }
+        )
+
+    return {"count": len(players), "players": players}
+
+
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     df = pd.read_parquet(PARQUET_PATH)
 
     athletic_insights = build_athletic_profile_insights(df)
     route_insights = build_route_insights(df)
+    player_presets = build_player_presets(df)
 
     (OUT_DIR / "insights_athletic_profile.json").write_text(
         json.dumps(athletic_insights, indent=2), encoding="utf-8"
@@ -175,9 +235,13 @@ def main() -> None:
     (OUT_DIR / "insights_routes.json").write_text(
         json.dumps(route_insights, indent=2), encoding="utf-8"
     )
+    (OUT_DIR / "player_presets.json").write_text(
+        json.dumps(player_presets, indent=2), encoding="utf-8"
+    )
     print(f"Generated insights in {OUT_DIR}")
     print(f"  - athletic features: {len(athletic_insights['features'])}")
     print(f"  - routes: {len(route_insights['routes'])}")
+    print(f"  - player presets: {player_presets['count']}")
 
 
 if __name__ == "__main__":

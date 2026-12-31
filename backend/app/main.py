@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import (
@@ -14,6 +14,7 @@ from app.config import (
     ATHLETIC_INSIGHTS_FILENAME,
     CORS_ORIGINS,
     INSIGHTS_DIR,
+    PLAYER_PRESETS_FILENAME,
     ROUTE_INSIGHTS_FILENAME,
 )
 from app.model_loader import model_bundle
@@ -22,6 +23,7 @@ from app.schemas import (
     BatchPredictionRequest,
     BatchPredictionResponse,
     HealthResponse,
+    PlayersResponse,
     PredictionResponse,
     RouteInsightsResponse,
     SeparationFeatures,
@@ -121,3 +123,19 @@ def get_athletic_profile_insights() -> dict[str, Any]:
 )
 def get_route_insights() -> dict[str, Any]:
     return _load_insights_json(ROUTE_INSIGHTS_FILENAME, "route-specific insights")
+
+
+@app.get(
+    "/players",
+    response_model=PlayersResponse,
+    tags=["Players"],
+)
+def get_players(
+    search: str | None = Query(None, description="Optional case-insensitive substring filter on player name"),
+) -> dict[str, Any]:
+    data = _load_insights_json(PLAYER_PRESETS_FILENAME, "player presets")
+    players = data["players"]
+    if search:
+        term = search.strip().lower()
+        players = [p for p in players if term in p["display_name"].lower()]
+    return {"count": len(players), "players": players}

@@ -120,6 +120,17 @@ class TestBackendAPI(unittest.TestCase):
         self.assertEqual(len(d2["routes"]), 12)
         self.assertEqual(d2["routes"][0]["route_ran"], "SCREEN")
 
+    def test_players_list_and_search(self) -> None:
+        r_all = self.client.get("/players")
+        self.assertEqual(r_all.status_code, 200)
+        d_all = r_all.json()
+        self.assertEqual(d_all["count"], 104)
+        first_name = d_all["players"][0]["display_name"]
+
+        r_search = self.client.get("/players", params={"search": first_name[:4]})
+        self.assertEqual(r_search.status_code, 200)
+        self.assertGreaterEqual(r_search.json()["count"], 1)
+
     def test_insights_503_when_missing(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
             with patch.object(main_module, "INSIGHTS_DIR", Path(tmpdir)):

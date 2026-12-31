@@ -137,3 +137,36 @@ class RouteInsightsResponse(BaseModel):
     small_sample_rule: str
     routes: list[RouteStat]
     limitations: list[str]
+
+
+class PlayerCombineFeatures(BaseModel):
+    combine_height: float | None = None
+    combine_weight: float | None = None
+    hand_size: float | None = None
+    arm_length: float | None = None
+    wing_span: float | None = None
+    ten_yd_split: float | None = None
+    forty: float | None = None
+    vertical: float | None = None
+    broad_jump: float | None = None
+    three_cone: float | None = None
+    short_shuttle: float | None = None
+    bench_reps: float | None = None
+    ngs_athleticism_score: float | None = None
+    ngs_college_production_score: float | None = None
+    ngs_final_score: float | None = None
+
+
+class PlayerPreset(BaseModel):
+    nfl_id: int
+    display_name: str
+    draft_year: int | None = None
+    play_count: int
+    mean_separation: float
+    avg_cushion: float | None = None
+    combine_features: PlayerCombineFeatures
+
+
+class PlayersResponse(BaseModel):
+    count: int
+    players: list[PlayerPreset]

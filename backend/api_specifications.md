@@ -30,6 +30,7 @@ This document is the complete contract for the **WR Separation Prediction Backen
 | `POST` | `/predict/batch` | Predict separation (yards) for 1–1,000 plays | None | None | `BatchPredictionRequest` JSON |
 | `GET` | `/insights/athletic-profile` | Precomputed Football Insight 1 (Combine & tracking vs. separation) | None | None | None |
 | `GET` | `/insights/routes` | Precomputed Football Insight 2 (Route-level separation stats) | None | None | None |
+| `GET` | `/players` | WR Combine presets for auto-filling prediction forms | `search` (optional) | None | None |
 
 ---
 
@@ -426,6 +427,54 @@ Returns precomputed analysis outputs for **Football Insight 2 (Route-Specific Se
   }
   ```
 - **`503 Service Unavailable`** — Returned if `insights_routes.json` is missing.
+
+---
+
+### 3.7 `GET /players`
+
+Returns precomputed Combine & NGS profiles for all **104 WRs** in the dataset so the frontend can provide a player dropdown/autocomplete to auto-fill the `POST /predict` form.
+
+- **Query Parameters:**
+  - `search` (`string`, optional): Case-insensitive substring filter on `display_name` (e.g., `/players?search=chase`).
+- **Path Parameters:** None
+- **Request Body:** None
+
+#### Responses
+
+- **`200 OK`**
+  ```json
+  {
+    "count": 1,
+    "players": [
+      {
+        "nfl_id": 53434,
+        "display_name": "Example WR",
+        "draft_year": 2021,
+        "play_count": 480,
+        "mean_separation": 3.1245,
+        "avg_cushion": 5.84,
+        "combine_features": {
+          "combine_height": 72.0,
+          "combine_weight": 201.0,
+          "hand_size": 9.63,
+          "arm_length": 30.75,
+          "wing_span": 75.0,
+          "ten_yd_split": 1.54,
+          "forty": 4.38,
+          "vertical": 41.0,
+          "broad_jump": 132.0,
+          "three_cone": 7.0,
+          "short_shuttle": 4.19,
+          "bench_reps": 23.0,
+          "ngs_athleticism_score": 88.0,
+          "ngs_college_production_score": 84.0,
+          "ngs_final_score": 86.0
+        }
+      }
+    ]
+  }
+  ```
+- **`503 Service Unavailable`** — Returned if `player_presets.json` is missing.
 
 ---
 
