@@ -1,0 +1,162 @@
+{
+  "sample_size_plays": 37458,
+  "unique_wrs": 104,
+  "overall_mean_separation": 3.0722,
+  "overall_median_separation": 2.58,
+  "routes": [
+    {
+      "route_ran": "SCREEN",
+      "total_plays": 1130,
+      "unique_wrs": 90,
+      "mean_separation": 6.5239,
+      "median_separation": 6.404,
+      "std_separation": 2.54,
+      "p25": 4.8981,
+      "p75": 7.9925,
+      "mean_cushion": 7.847,
+      "small_sample": false
+    },
+    {
+      "route_ran": "FLAT",
+      "total_plays": 1019,
+      "unique_wrs": 84,
+      "mean_separation": 4.4853,
+      "median_separation": 4.0532,
+      "std_separation": 2.6453,
+      "p25": 2.5106,
+      "p75": 5.9994,
+      "mean_cushion": 6.318,
+      "small_sample": false
+    },
+    {
+      "route_ran": "ANGLE",
+      "total_plays": 23,
+      "unique_wrs": 13,
+      "mean_separation": 4.0574,
+      "median_separation": 3.4358,
+      "std_separation": 2.3918,
+      "p25": 2.1602,
+      "p75": 6.5752,
+      "mean_cushion": null,
+      "small_sample": true
+    },
+    {
+      "route_ran": "WHEEL",
+      "total_plays": 55,
+      "unique_wrs": 22,
+      "mean_separation": 3.6799,
+      "median_separation": 3.0563,
+      "std_separation": 2.1835,
+      "p25": 1.9869,
+      "p75": 4.8784,
+      "mean_cushion": null,
+      "small_sample": true
+    },
+    {
+      "route_ran": "CROSS",
+      "total_plays": 4557,
+      "unique_wrs": 101,
+      "mean_separation": 3.3083,
+      "median_separation": 2.8042,
+      "std_separation": 2.201,
+      "p25": 1.6162,
+      "p75": 4.4319,
+      "mean_cushion": 5.883,
+      "small_sample": false
+    },
+    {
+      "route_ran": "HITCH",
+      "total_plays": 6120,
+      "unique_wrs": 103,
+      "mean_separation": 3.0579,
+      "median_separation": 2.7,
+      "std_separation": 1.955,
+      "p25": 1.4088,
+      "p75": 4.3173,
+      "mean_cushion": 6.37,
+      "small_sample": false
+    },
+    {
+      "route_ran": "OUT",
+      "total_plays": 3623,
+      "unique_wrs": 101,
+      "mean_separation": 3.0228,
+      "median_separation": 2.6109,
+      "std_separation": 1.9282,
+      "p25": 1.4773,
+      "p75": 4.1149,
+      "mean_cushion": 6.684,
+      "small_sample": false
+    },
+    {
+      "route_ran": "POST",
+      "total_plays": 3692,
+      "unique_wrs": 101,
+      "mean_separation": 2.9485,
+      "median_separation": 2.5942,
+      "std_separation": 1.828,
+      "p25": 1.4516,
+      "p75": 4.0665,
+      "mean_cushion": 6.276,
+      "small_sample": false
+    },
+    {
+      "route_ran": "IN",
+      "total_plays": 4101,
+      "unique_wrs": 103,
+      "mean_separation": 2.9297,
+      "median_separation": 2.6235,
+      "std_separation": 1.7726,
+      "p25": 1.4989,
+      "p75": 3.9812,
+      "mean_cushion": 6.367,
+      "small_sample": false
+    },
+    {
+      "route_ran": "CORNER",
+      "total_plays": 2926,
+      "unique_wrs": 100,
+      "mean_separation": 2.9175,
+      "median_separation": 2.5121,
+      "std_separation": 1.925,
+      "p25": 1.2385,
+      "p75": 4.2291,
+      "mean_cushion": 5.761,
+      "small_sample": false
+    },
+    {
+      "route_ran": "SLANT",
+      "total_plays": 2641,
+      "unique_wrs": 98,
+      "mean_separation": 2.7756,
+      "median_separation": 2.1708,
+      "std_separation": 1.9766,
+      "p25": 1.1921,
+      "p75": 3.9393,
+      "mean_cushion": 5.336,
+      "small_sample": false
+    },
+    {
+      "route_ran": "GO",
+      "total_plays": 7571,
+      "unique_wrs": 103,
+      "mean_separation": 2.5531,
+      "median_separation": 1.9309,
+      "std_separation": 1.8453,
+      "p25": 1.1637,
+      "p75": 3.4993,
+      "mean_cushion": 5.564,
+      "small_sample": false
+    }
+  ],
+  "findings": [
+    "SCREEN (6.52 yd mean) and FLAT (4.49 yd mean) create the widest separation windows because receivers catch near or behind the line of scrimmage away from deep coverage.",
+    "GO routes (2.55 yd mean, 1.93 yd median across 7,571 plays) produce the tightest coverage windows in the dataset.",
+    "Intermediate breakers (CROSS 3.31 yd, HITCH 3.06 yd, OUT 3.02 yd) cluster near the 3.0 yd NFL average with high play volume.",
+    "WHEEL (n=55) and ANGLE (n=23) have very small sample sizes and should be interpreted with caution."
+  ],
+  "limitations": [
+    "Route labels reflect the route executed on the play; coverage shell (Man vs. Zone) and defender identity are not included.",
+    "WHEEL (55 plays) and ANGLE (23 plays) are flagged as small-sample routes."
+  ]
+}
