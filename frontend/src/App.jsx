@@ -92,7 +92,7 @@ export default function App() {
             <BatchPage routes={routes} formValues={formValues} />
           </div>
           <div className={activePage === "insights" ? "" : "hidden"}>
-            <InsightsPage />
+            <InsightsPage isActive={activePage === "insights"} />
           </div>
           <div className={activePage === "model" ? "" : "hidden"}>
             <ModelCardPage metadata={metadata} apiError={apiError} />

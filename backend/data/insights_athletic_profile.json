@@ -1,0 +1,244 @@
+{
+  "sample_size_plays": 37458,
+  "unique_wrs": 104,
+  "min_plays_for_corr": 30,
+  "correlations": [
+    {
+      "feature": "combine_height",
+      "label": "Height (in)",
+      "n_players": 92,
+      "pearson_r": -0.4438,
+      "spearman_rho": -0.3963
+    },
+    {
+      "feature": "combine_weight",
+      "label": "Weight (lb)",
+      "n_players": 92,
+      "pearson_r": -0.441,
+      "spearman_rho": -0.406
+    },
+    {
+      "feature": "three_cone",
+      "label": "3-Cone Drill (s)",
+      "n_players": 27,
+      "pearson_r": -0.4101,
+      "spearman_rho": -0.4796
+    },
+    {
+      "feature": "hand_size",
+      "label": "Hand Size (in)",
+      "n_players": 92,
+      "pearson_r": -0.3848,
+      "spearman_rho": -0.3205
+    },
+    {
+      "feature": "wing_span",
+      "label": "Wingspan (in)",
+      "n_players": 92,
+      "pearson_r": -0.3781,
+      "spearman_rho": -0.3341
+    },
+    {
+      "feature": "arm_length",
+      "label": "Arm Length (in)",
+      "n_players": 92,
+      "pearson_r": -0.3642,
+      "spearman_rho": -0.3424
+    },
+    {
+      "feature": "ten_yd_split",
+      "label": "10-Yd Split (s)",
+      "n_players": 84,
+      "pearson_r": -0.2906,
+      "spearman_rho": -0.2553
+    },
+    {
+      "feature": "vertical",
+      "label": "Vertical Jump (in)",
+      "n_players": 81,
+      "pearson_r": 0.2716,
+      "spearman_rho": 0.2616
+    },
+    {
+      "feature": "short_shuttle",
+      "label": "Short Shuttle (s)",
+      "n_players": 34,
+      "pearson_r": 0.2249,
+      "spearman_rho": 0.1802
+    },
+    {
+      "feature": "broad_jump",
+      "label": "Broad Jump (in)",
+      "n_players": 82,
+      "pearson_r": 0.1891,
+      "spearman_rho": 0.1924
+    },
+    {
+      "feature": "forty",
+      "label": "40-Yd Dash (s)",
+      "n_players": 84,
+      "pearson_r": -0.1832,
+      "spearman_rho": -0.163
+    },
+    {
+      "feature": "bench_reps",
+      "label": "Bench Reps",
+      "n_players": 25,
+      "pearson_r": 0.1408,
+      "spearman_rho": 0.099
+    },
+    {
+      "feature": "ngs_final_score",
+      "label": "NGS Overall Score",
+      "n_players": 92,
+      "pearson_r": 0.0404,
+      "spearman_rho": 0.0396
+    },
+    {
+      "feature": "ngs_college_production_score",
+      "label": "NGS College Production",
+      "n_players": 92,
+      "pearson_r": 0.0361,
+      "spearman_rho": 0.0521
+    },
+    {
+      "feature": "ngs_athleticism_score",
+      "label": "NGS Athleticism",
+      "n_players": 92,
+      "pearson_r": -0.0124,
+      "spearman_rho": -0.0201
+    }
+  ],
+  "speed_tiers": [
+    {
+      "tier": "Elite (< 4.40s)",
+      "unique_wrs": 21,
+      "total_plays": 6860,
+      "mean_separation": 3.1894,
+      "median_separation": 2.6788
+    },
+    {
+      "tier": "Fast (4.40 - 4.49s)",
+      "unique_wrs": 39,
+      "total_plays": 15675,
+      "mean_separation": 3.1244,
+      "median_separation": 2.6371
+    },
+    {
+      "tier": "Standard (4.50s+)",
+      "unique_wrs": 35,
+      "total_plays": 10087,
+      "mean_separation": 2.9545,
+      "median_separation": 2.4773
+    },
+    {
+      "tier": "No 40-Yd Time",
+      "unique_wrs": 9,
+      "total_plays": 4836,
+      "mean_separation": 2.982,
+      "median_separation": 2.4763
+    }
+  ],
+  "top_players": [
+    {
+      "display_name": "Derius Davis",
+      "draft_year": 2023,
+      "plays": 217,
+      "mean_separation": 4.662,
+      "forty": 4.36,
+      "combine_height": 68.4,
+      "combine_weight": 165
+    },
+    {
+      "display_name": "Marvin Mims",
+      "draft_year": 2023,
+      "plays": 736,
+      "mean_separation": 3.863,
+      "forty": 4.38,
+      "combine_height": 70.9,
+      "combine_weight": 183
+    },
+    {
+      "display_name": "Malik Washington",
+      "draft_year": 2024,
+      "plays": 557,
+      "mean_separation": 3.695,
+      "forty": 4.47,
+      "combine_height": 68.5,
+      "combine_weight": 191
+    },
+    {
+      "display_name": "Demario Douglas",
+      "draft_year": 2023,
+      "plays": 906,
+      "mean_separation": 3.676,
+      "forty": 4.44,
+      "combine_height": 68.2,
+      "combine_weight": 179
+    },
+    {
+      "display_name": "Tez Johnson",
+      "draft_year": 2025,
+      "plays": 288,
+      "mean_separation": 3.616,
+      "forty": 4.51,
+      "combine_height": 69.9,
+      "combine_weight": 154
+    },
+    {
+      "display_name": "Luke McCaffrey",
+      "draft_year": 2024,
+      "plays": 334,
+      "mean_separation": 3.498,
+      "forty": 4.46,
+      "combine_height": 73.6,
+      "combine_weight": 198
+    },
+    {
+      "display_name": "Jayden Reed",
+      "draft_year": 2023,
+      "plays": 883,
+      "mean_separation": 3.48,
+      "forty": 4.45,
+      "combine_height": 70.9,
+      "combine_weight": 187
+    },
+    {
+      "display_name": "Troy Franklin",
+      "draft_year": 2024,
+      "plays": 745,
+      "mean_separation": 3.445,
+      "forty": 4.41,
+      "combine_height": 73.9,
+      "combine_weight": 176
+    },
+    {
+      "display_name": "Arian Smith",
+      "draft_year": 2025,
+      "plays": 227,
+      "mean_separation": 3.419,
+      "forty": 4.36,
+      "combine_height": 72.1,
+      "combine_weight": 179
+    },
+    {
+      "display_name": "Jaylin Noel",
+      "draft_year": 2025,
+      "plays": 205,
+      "mean_separation": 3.393,
+      "forty": 4.39,
+      "combine_height": 70.2,
+      "combine_weight": 194
+    }
+  ],
+  "findings": [
+    "Traditional Combine traits alone explain little play-to-play variance (R\u00b2 < 0.01), because route design and pre-snap cushion dominate individual plays.",
+    "When combined with play context, Traditional Combine measurements improve unseen player-level separation ranking from r \u2248 0.75 up to r = 0.79\u20130.82.",
+    "Compact, lighter receivers tend to show slightly higher average separation than taller/heavier boundary receivers who run more contested vertical routes.",
+    "Agility drills (three_cone, short_shuttle, bench_reps) have 60\u201375% missingness across WRs, limiting their standalone statistical power."
+  ],
+  "limitations": [
+    "Correlations are computed on WRs with >= 30 plays to avoid small-sample noise.",
+    "High missingness in 3-cone, short shuttle, and bench press reflects unavailable Combine records, not confirmed drill skips."
+  ]
+}
