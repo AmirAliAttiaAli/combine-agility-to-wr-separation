@@ -1,13 +1,15 @@
 import { ROUTE_REFERENCE_STATS } from "../constants/football";
 
-export default function OverviewPage({
-  metadata,
-  health,
-  apiError,
-  insightStatus,
-  searchQuery,
-  onNavigate,
-}) {
+const TOP_COMBINE_DRIVERS = [
+  { label: "Height", field: "combine_height", val: 0.09, pct: 90 },
+  { label: "Weight", field: "combine_weight", val: 0.052, pct: 58 },
+  { label: "NGS Athleticism", field: "ngs_athleticism_score", val: 0.044, pct: 49 },
+  { label: "40-Yd Dash", field: "forty", val: 0.038, pct: 42 },
+  { label: "Arm Length", field: "arm_length", val: 0.031, pct: 34 },
+  { label: "Vertical Jump", field: "vertical", val: 0.026, pct: 29 },
+];
+
+export default function OverviewPage({ metadata, onNavigate }) {
   const m = metadata?.winning_model_test_metrics;
   const rmse = m?.RMSE ?? 1.9231;
   const r2 = m?.R2 ?? 0.2016;
@@ -17,28 +19,7 @@ export default function OverviewPage({
     ? (metadata.train_rows || 0) + (metadata.val_rows || 0) + (metadata.test_rows || 0)
     : 37458;
 
-  const filteredRoutes = ROUTE_REFERENCE_STATS.filter((r) =>
-    r.route.toLowerCase().includes(searchQuery.trim().toLowerCase())
-  ).slice(0, 6);
-
-  const apiReady = Boolean(health?.model_loaded) && !apiError;
-
-  const endpoints = [
-    { path: "GET /health", ok: apiReady, label: apiReady ? "Ready" : "Offline" },
-    { path: "GET /metadata", ok: Boolean(metadata), label: metadata ? "Ready" : "Offline" },
-    { path: "POST /predict", ok: apiReady, label: apiReady ? "Active" : "Offline" },
-    { path: "POST /predict/batch", ok: apiReady, label: apiReady ? "1-1,000" : "Offline" },
-    {
-      path: "GET /insights/routes",
-      ok: insightStatus.routes === "ready",
-      label: insightStatus.routes === "ready" ? "Ready" : "503 Pending",
-    },
-    {
-      path: "GET /insights/athletic",
-      ok: insightStatus.athletic === "ready",
-      label: insightStatus.athletic === "ready" ? "Ready" : "503 Pending",
-    },
-  ];
+  const topRoutes = ROUTE_REFERENCE_STATS.slice(0, 6);
 
   return (
     <div className="space-y-6">
@@ -48,7 +29,7 @@ export default function OverviewPage({
           <h1 className="text-xl sm:text-2xl font-bold tracking-tight">
             WR Separation Overview
           </h1>
-          <p className="text-xs sm:text-sm mt-0.5" style={{ color: "var(--text-muted)" }}>
+          <p className="text-xs sm:text-sm mt-0.5 text-slate-500 dark:text-slate-400">
             Combine agility, defender cushion &amp; route-level separation across 104 WRs
           </p>
         </div>
@@ -66,89 +47,73 @@ export default function OverviewPage({
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <div className="card p-5 space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: "var(--text-muted)" }}>
+            <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
               Test RMSE
             </span>
-            <span
-              className="text-[11px] font-medium px-2 py-0.5 rounded-full"
-              style={{ background: "var(--accent-soft)", color: "var(--accent-text)" }}
-            >
+            <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-teal-50 dark:bg-teal-500/15 text-teal-700 dark:text-teal-300">
               -14.9% vs Dummy
             </span>
           </div>
           <div className="text-2xl font-bold tabular-nums">
             {rmse.toFixed(4)}{" "}
-            <span className="text-xs font-normal" style={{ color: "var(--text-muted)" }}>
-              yd
-            </span>
+            <span className="text-xs font-normal text-slate-500 dark:text-slate-400">yd</span>
           </div>
-          <div className="h-1 rounded-full overflow-hidden" style={{ background: "var(--bg-subtle)" }}>
-            <div className="h-full rounded-full" style={{ width: "82%", background: "var(--accent)" }} />
+          <div className="h-1 rounded-full overflow-hidden bg-slate-100 dark:bg-slate-800">
+            <div className="h-full rounded-full bg-teal-600 dark:bg-teal-400" style={{ width: "82%" }} />
           </div>
         </div>
 
         <div className="card p-5 space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: "var(--text-muted)" }}>
+            <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
               Test R²
             </span>
-            <span
-              className="text-[11px] font-medium px-2 py-0.5 rounded-full"
-              style={{ background: "var(--blue-soft)", color: "var(--blue)" }}
-            >
+            <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400">
               {(metadata?.test_rows ?? 5512).toLocaleString()} plays
             </span>
           </div>
           <div className="text-2xl font-bold tabular-nums">{r2.toFixed(4)}</div>
-          <div className="h-1 rounded-full overflow-hidden" style={{ background: "var(--bg-subtle)" }}>
+          <div className="h-1 rounded-full overflow-hidden bg-slate-100 dark:bg-slate-800">
             <div
-              className="h-full rounded-full"
-              style={{ width: `${Math.min(100, Math.max(10, r2 * 100))}%`, background: "var(--blue)" }}
+              className="h-full rounded-full bg-blue-600 dark:bg-blue-400"
+              style={{ width: `${Math.min(100, Math.max(10, r2 * 100))}%` }}
             />
           </div>
         </div>
 
         <div className="card p-5 space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: "var(--text-muted)" }}>
+            <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
               Player Ranking (r)
             </span>
-            <span
-              className="text-[11px] font-medium px-2 py-0.5 rounded-full"
-              style={{ background: "var(--accent-soft)", color: "var(--accent-text)" }}
-            >
+            <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-teal-50 dark:bg-teal-500/15 text-teal-700 dark:text-teal-300">
               ρ = {playerRho.toFixed(3)}
             </span>
           </div>
           <div className="text-2xl font-bold tabular-nums">{playerR.toFixed(4)}</div>
-          <div className="h-1 rounded-full overflow-hidden" style={{ background: "var(--bg-subtle)" }}>
+          <div className="h-1 rounded-full overflow-hidden bg-slate-100 dark:bg-slate-800">
             <div
-              className="h-full rounded-full"
-              style={{ width: `${Math.round(playerR * 100)}%`, background: "var(--accent)" }}
+              className="h-full rounded-full bg-teal-600 dark:bg-teal-400"
+              style={{ width: `${Math.round(playerR * 100)}%` }}
             />
           </div>
         </div>
 
         <div className="card p-5 space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: "var(--text-muted)" }}>
+            <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
               Dataset Scope
             </span>
-            <span
-              className="text-[11px] font-medium px-2 py-0.5 rounded-full"
-              style={{ background: "var(--amber-soft)", color: "var(--amber)" }}
-            >
+            <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300">
               2023-2025
             </span>
           </div>
           <div className="text-2xl font-bold tabular-nums">
             {totalPlays.toLocaleString()}{" "}
-            <span className="text-xs font-normal" style={{ color: "var(--text-muted)" }}>
-              plays
-            </span>
+            <span className="text-xs font-normal text-slate-500 dark:text-slate-400">plays</span>
           </div>
-          <div className="h-1 rounded-full overflow-hidden" style={{ background: "var(--bg-subtle)" }}>
-            <div className="h-full rounded-full" style={{ width: "88%", background: "var(--amber)" }} />
+          <div className="h-1 rounded-full overflow-hidden bg-slate-100 dark:bg-slate-800">
+            <div className="h-full rounded-full bg-amber-500 dark:bg-amber-400" style={{ width: "88%" }} />
           </div>
         </div>
       </div>
@@ -159,7 +124,7 @@ export default function OverviewPage({
         <div className="card p-5 flex flex-col justify-between">
           <div>
             <h2 className="text-sm font-semibold">Route Depth Distribution</h2>
-            <p className="text-xs mt-0.5" style={{ color: "var(--text-muted)" }}>
+            <p className="text-xs mt-0.5 text-slate-500 dark:text-slate-400">
               Share of {totalPlays.toLocaleString()} WR plays
             </p>
           </div>
@@ -205,48 +170,50 @@ export default function OverviewPage({
               </text>
             </svg>
           </div>
-          <div className="flex items-center justify-center gap-4 text-[11px]" style={{ color: "var(--text-muted)" }}>
+          <div className="flex items-center justify-center gap-4 text-[11px] text-slate-500 dark:text-slate-400">
             <span className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full" style={{ background: "var(--accent)" }} />
+              <span className="w-2 h-2 rounded-full bg-teal-500" />
               Mid 56%
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full" style={{ background: "var(--blue)" }} />
+              <span className="w-2 h-2 rounded-full bg-blue-500" />
               Deep 38%
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full" style={{ background: "var(--amber)" }} />
+              <span className="w-2 h-2 rounded-full bg-amber-500" />
               Quick 6%
             </span>
           </div>
         </div>
 
-        {/* Separation by Route Bars */}
+        {/* Separation by Route Bars (fixed explicit bar heights) */}
         <div className="card p-5 flex flex-col justify-between">
           <div>
             <h2 className="text-sm font-semibold">Mean Separation by Route</h2>
-            <p className="text-xs mt-0.5" style={{ color: "var(--text-muted)" }}>
+            <p className="text-xs mt-0.5 text-slate-500 dark:text-slate-400">
               Yards at pass forward across 12 routes
             </p>
           </div>
-          <div
-            className="my-4 h-36 flex items-end justify-between gap-1.5 px-1 border-b"
-            style={{ borderColor: "var(--border)" }}
-          >
+          <div className="my-4 h-36 flex items-end justify-between gap-1.5 px-1 border-b border-slate-200 dark:border-slate-800">
             {ROUTE_REFERENCE_STATS.map((r, idx) => {
-              const h = Math.max(16, Math.round((r.mean / 6.8) * 100));
-              const col = idx === 0 ? "var(--accent)" : r.rare ? "var(--amber)" : "var(--blue)";
+              const barPx = Math.max(18, Math.round((r.mean / 6.8) * 114));
+              const colorClass =
+                idx === 0
+                  ? "bg-teal-500"
+                  : r.rare
+                    ? "bg-amber-400/90"
+                    : "bg-blue-500/80 dark:bg-blue-400/80";
               return (
                 <div
                   key={r.route}
-                  className="flex-1 flex flex-col items-center gap-1.5"
-                  title={`${r.route}: ${r.mean} yd (${r.n} plays)`}
+                  className="flex-1 h-full flex flex-col items-center justify-end gap-1.5"
+                  title={`${r.route}: ${r.mean} yd (${r.n.toLocaleString()} plays)`}
                 >
                   <div
-                    className="w-2.5 sm:w-3 rounded-t-md transition-all"
-                    style={{ height: `${h}%`, background: col, opacity: idx === 0 ? 1 : 0.78 }}
+                    className={`w-2.5 sm:w-3 rounded-t-md transition-all ${colorClass}`}
+                    style={{ height: `${barPx}px` }}
                   />
-                  <span className="text-[9px] font-mono pb-1" style={{ color: "var(--text-muted)" }}>
+                  <span className="text-[9px] font-mono pb-1 text-slate-500 dark:text-slate-400">
                     {r.route.slice(0, 3)}
                   </span>
                 </div>
@@ -255,16 +222,20 @@ export default function OverviewPage({
           </div>
           <div className="grid grid-cols-3 gap-2 pt-2 text-xs">
             <div>
-              <div className="text-[11px]" style={{ color: "var(--text-muted)" }}>Max (SCREEN)</div>
-              <div className="font-semibold font-mono mt-0.5" style={{ color: "var(--accent-text)" }}>6.52 yd</div>
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">Max (SCREEN)</div>
+              <div className="font-semibold font-mono mt-0.5 text-teal-600 dark:text-teal-400">
+                6.52 yd
+              </div>
             </div>
             <div>
-              <div className="text-[11px]" style={{ color: "var(--text-muted)" }}>Mean</div>
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">Mean</div>
               <div className="font-semibold font-mono mt-0.5">3.07 yd</div>
             </div>
             <div>
-              <div className="text-[11px]" style={{ color: "var(--text-muted)" }}>Min (GO)</div>
-              <div className="font-semibold font-mono mt-0.5" style={{ color: "var(--rose)" }}>2.55 yd</div>
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">Min (GO)</div>
+              <div className="font-semibold font-mono mt-0.5 text-rose-500 dark:text-rose-400">
+                2.55 yd
+              </div>
             </div>
           </div>
         </div>
@@ -275,9 +246,9 @@ export default function OverviewPage({
             <h2 className="text-sm font-semibold">Cushion Impact</h2>
             <div className="flex items-baseline gap-2 mt-2">
               <span className="text-2xl font-bold tabular-nums">+0.32</span>
-              <span className="text-xs" style={{ color: "var(--text-muted)" }}>Pearson correlation</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400">Pearson correlation</span>
             </div>
-            <p className="text-xs mt-0.5" style={{ color: "var(--text-muted)" }}>
+            <p className="text-xs mt-0.5 text-slate-500 dark:text-slate-400">
               Expected separation rises with snap cushion
             </p>
           </div>
@@ -308,7 +279,7 @@ export default function OverviewPage({
               <circle cx="210" cy="38" r="3" fill="var(--accent)" />
               <circle cx="280" cy="18" r="3" fill="var(--accent)" />
             </svg>
-            <div className="flex justify-between text-[11px] mt-1 font-mono" style={{ color: "var(--text-muted)" }}>
+            <div className="flex justify-between text-[11px] mt-1 font-mono text-slate-500 dark:text-slate-400">
               <span>1 yd</span>
               <span>6 yd</span>
               <span>12+ yd cushion</span>
@@ -323,14 +294,13 @@ export default function OverviewPage({
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-sm font-semibold">Route Separation Breakdown</h2>
-              <p className="text-xs mt-0.5" style={{ color: "var(--text-muted)" }}>
-                Top routes by mean separation (use top search to filter)
+              <p className="text-xs mt-0.5 text-slate-500 dark:text-slate-400">
+                Top routes sorted by average separation at pass forward
               </p>
             </div>
             <button
               onClick={() => onNavigate("insights")}
-              className="text-xs font-medium cursor-pointer"
-              style={{ color: "var(--accent-text)" }}
+              className="text-xs font-medium text-teal-700 dark:text-teal-400 hover:underline cursor-pointer"
             >
               All 12 routes →
             </button>
@@ -338,7 +308,7 @@ export default function OverviewPage({
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left border-collapse">
               <thead>
-                <tr className="border-b" style={{ borderColor: "var(--border)", color: "var(--text-muted)" }}>
+                <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
                   <th className="py-2.5 pr-3 font-medium">Route</th>
                   <th className="py-2.5 pr-3 font-medium">Depth</th>
                   <th className="py-2.5 pr-3 font-medium">Plays</th>
@@ -347,57 +317,40 @@ export default function OverviewPage({
                   <th className="py-2.5 text-right font-medium">Relative Scale</th>
                 </tr>
               </thead>
-              <tbody className="divide-y" style={{ borderColor: "var(--border)" }}>
-                {filteredRoutes.map((r) => {
-                  const bg =
+              <tbody className="divide-y divide-slate-200/80 dark:divide-slate-800/80">
+                {topRoutes.map((r) => {
+                  const badgeClass =
                     r.depth === "Quick"
-                      ? "var(--amber-soft)"
+                      ? "bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300"
                       : r.depth === "Deep"
-                        ? "var(--blue-soft)"
-                        : "var(--accent-soft)";
-                  const col =
-                    r.depth === "Quick"
-                      ? "var(--amber)"
-                      : r.depth === "Deep"
-                        ? "var(--blue)"
-                        : "var(--accent-text)";
+                        ? "bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400"
+                        : "bg-teal-50 dark:bg-teal-500/15 text-teal-700 dark:text-teal-300";
                   return (
                     <tr key={r.route}>
                       <td className="py-3 pr-3 font-semibold">
                         {r.route}
                         {r.rare && (
-                          <span className="ml-1 text-[10px]" style={{ color: "var(--amber)" }}>
-                            *
-                          </span>
+                          <span className="ml-1 text-[10px] text-amber-500">*</span>
                         )}
                       </td>
                       <td className="py-3 pr-3">
-                        <span
-                          className="px-2 py-0.5 rounded-full text-[10px] font-medium"
-                          style={{ background: bg, color: col }}
-                        >
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${badgeClass}`}>
                           {r.depth}
                         </span>
                       </td>
-                      <td className="py-3 pr-3 tabular-nums" style={{ color: "var(--text-muted)" }}>
+                      <td className="py-3 pr-3 tabular-nums text-slate-500 dark:text-slate-400">
                         {r.n.toLocaleString()}
                       </td>
                       <td className="py-3 pr-3 font-mono font-semibold">{r.mean.toFixed(2)}</td>
-                      <td className="py-3 pr-3 font-mono" style={{ color: "var(--text-muted)" }}>
+                      <td className="py-3 pr-3 font-mono text-slate-500 dark:text-slate-400">
                         {r.median.toFixed(2)}
                       </td>
                       <td className="py-3 text-right">
                         <div className="inline-flex items-center w-24">
-                          <div
-                            className="flex-1 h-1.5 rounded-full overflow-hidden"
-                            style={{ background: "var(--bg-subtle)" }}
-                          >
+                          <div className="flex-1 h-1.5 rounded-full overflow-hidden bg-slate-100 dark:bg-slate-800">
                             <div
-                              className="h-full rounded-full"
-                              style={{
-                                width: `${(r.mean / 6.8) * 100}%`,
-                                background: "var(--accent)",
-                              }}
+                              className="h-full rounded-full bg-teal-500"
+                              style={{ width: `${(r.mean / 6.8) * 100}%` }}
                             />
                           </div>
                         </div>
@@ -410,33 +363,37 @@ export default function OverviewPage({
           </div>
         </div>
 
-        {/* Service Contract Panel */}
+        {/* Right Panel (4 cols): Top Combine Drivers */}
         <div className="card p-5 lg:col-span-4 space-y-4">
-          <div>
-            <h2 className="text-sm font-semibold">FastAPI Service Contract</h2>
-            <p className="text-xs mt-0.5" style={{ color: "var(--text-muted)" }}>
-              Live status of backend endpoints
-            </p>
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-sm font-semibold">Top Combine Drivers</h2>
+              <p className="text-xs mt-0.5 text-slate-500 dark:text-slate-400">
+                Validation TreeSHAP (Combine-only)
+              </p>
+            </div>
+            <button
+              onClick={() => onNavigate("model")}
+              className="text-xs font-medium text-teal-700 dark:text-teal-400 hover:underline cursor-pointer"
+            >
+              Details →
+            </button>
           </div>
-          <div className="space-y-2.5 text-xs">
-            {endpoints.map((ep, idx) => (
-              <div
-                key={ep.path}
-                className={`flex items-center justify-between py-1.5 ${
-                  idx < endpoints.length - 1 ? "border-b" : ""
-                }`}
-                style={{ borderColor: "var(--border)" }}
-              >
-                <span className="font-mono">{ep.path}</span>
-                <span
-                  className="px-2 py-0.5 rounded-full text-[11px] font-medium"
-                  style={{
-                    background: ep.ok ? "var(--accent-soft)" : "var(--amber-soft)",
-                    color: ep.ok ? "var(--accent-text)" : "var(--amber)",
-                  }}
-                >
-                  {ep.label}
-                </span>
+          <div className="space-y-3 text-xs pt-1">
+            {TOP_COMBINE_DRIVERS.map((d) => (
+              <div key={d.field} className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="font-medium text-slate-700 dark:text-slate-200">{d.label}</span>
+                  <span className="font-mono text-slate-500 dark:text-slate-400">
+                    {d.val.toFixed(3)}
+                  </span>
+                </div>
+                <div className="h-1.5 rounded-full overflow-hidden bg-slate-100 dark:bg-slate-800">
+                  <div
+                    className="h-full rounded-full bg-teal-500 dark:bg-teal-400"
+                    style={{ width: `${d.pct}%` }}
+                  />
+                </div>
               </div>
             ))}
           </div>

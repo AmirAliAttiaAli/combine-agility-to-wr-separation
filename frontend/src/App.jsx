@@ -6,7 +6,7 @@ import PredictorPage from "./pages/PredictorPage";
 import BatchPage from "./pages/BatchPage";
 import InsightsPage from "./pages/InsightsPage";
 import ModelCardPage from "./pages/ModelCardPage";
-import { getHealth, getMetadata } from "./api/client";
+import { getMetadata } from "./api/client";
 import { DEFAULT_ROUTES, SAMPLE_PRESETS } from "./constants/football";
 
 function buildInitialForm() {
@@ -18,15 +18,12 @@ function buildInitialForm() {
 
 export default function App() {
   const [activePage, setActivePage] = useState("overview");
-  const [searchQuery, setSearchQuery] = useState("");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isDark, setIsDark] = useState(() => localStorage.getItem("wr-sep-theme") === "dark");
 
-  const [health, setHealth] = useState(null);
   const [metadata, setMetadata] = useState(null);
   const [apiError, setApiError] = useState("");
-  const [insightStatus, setInsightStatus] = useState({ routes: "pending", athletic: "pending" });
 
   // Shared WR profile state between Predictor and 12-Route Batch
   const [formValues, setFormValues] = useState(buildInitialForm);
@@ -41,9 +38,8 @@ export default function App() {
     let active = true;
     async function loadBootData() {
       try {
-        const [h, m] = await Promise.all([getHealth(), getMetadata()]);
+        const m = await getMetadata();
         if (!active) return;
-        setHealth(h);
         setMetadata(m);
         setApiError("");
       } catch (err) {
@@ -64,8 +60,6 @@ export default function App() {
       <Sidebar
         activePage={activePage}
         onNavigate={setActivePage}
-        health={health}
-        apiError={apiError}
         collapsed={sidebarCollapsed}
         onToggleCollapse={() => setSidebarCollapsed((v) => !v)}
         mobileOpen={mobileMenuOpen}
@@ -75,25 +69,16 @@ export default function App() {
       <div className="flex-1 flex flex-col min-w-0">
         <Topbar
           activePage={activePage}
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
           isDark={isDark}
           onToggleTheme={setIsDark}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
         />
 
         <main className="flex-1 p-4 sm:p-7 max-w-[1280px] w-full mx-auto">
-          {activePage === "overview" && (
-            <OverviewPage
-              metadata={metadata}
-              health={health}
-              apiError={apiError}
-              insightStatus={insightStatus}
-              searchQuery={searchQuery}
-              onNavigate={setActivePage}
-            />
-          )}
-          {activePage === "predictor" && (
+          <div className={activePage === "overview" ? "" : "hidden"}>
+            <OverviewPage metadata={metadata} onNavigate={setActivePage} />
+          </div>
+          <div className={activePage === "predictor" ? "" : "hidden"}>
             <PredictorPage
               routes={routes}
               formValues={formValues}
@@ -102,16 +87,16 @@ export default function App() {
               setCushionUnknown={setCushionUnknown}
               onNavigate={setActivePage}
             />
-          )}
-          {activePage === "batch" && (
+          </div>
+          <div className={activePage === "batch" ? "" : "hidden"}>
             <BatchPage routes={routes} formValues={formValues} />
-          )}
-          {activePage === "insights" && (
-            <InsightsPage onStatusUpdate={setInsightStatus} />
-          )}
-          {activePage === "model" && (
+          </div>
+          <div className={activePage === "insights" ? "" : "hidden"}>
+            <InsightsPage />
+          </div>
+          <div className={activePage === "model" ? "" : "hidden"}>
             <ModelCardPage metadata={metadata} apiError={apiError} />
-          )}
+          </div>
         </main>
       </div>
     </div>

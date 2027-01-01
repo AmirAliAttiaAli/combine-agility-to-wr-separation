@@ -6,10 +6,8 @@ import {
   FileText,
   PanelLeftClose,
   PanelLeftOpen,
-  ExternalLink,
   X,
 } from "lucide-react";
-import { API_BASE_URL } from "../api/client";
 
 const NAV_GROUPS = [
   {
@@ -32,26 +30,25 @@ const NAV_GROUPS = [
 function SidebarBody({
   activePage,
   onNavigate,
-  health,
-  apiError,
   collapsed,
   onToggleCollapse,
   onCloseMobile,
 }) {
-  const isOnline = Boolean(health?.model_loaded) && !apiError;
-  const statusLabel = apiError
-    ? "Offline"
-    : health
-      ? isOnline
-        ? "Online"
-        : "Degraded"
-      : "Checking";
-
   return (
     <div className="flex flex-col h-full bg-white dark:bg-[#111a2c] border-r border-slate-200/90 dark:border-slate-800/90 select-none">
       {/* Brand Header */}
-      <div className="h-16 px-4 flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800/80 shrink-0">
-        <div className="flex items-center gap-2.5 min-w-0">
+      <div
+        className={`h-16 flex items-center border-b border-slate-200/80 dark:border-slate-800/80 shrink-0 ${
+          collapsed ? "justify-center px-2" : "justify-between px-4"
+        }`}
+      >
+        <div
+          onClick={collapsed ? onToggleCollapse : undefined}
+          title={collapsed ? "Expand sidebar" : undefined}
+          className={`flex items-center gap-2.5 min-w-0 ${
+            collapsed ? "cursor-pointer" : ""
+          }`}
+        >
           <div className="w-8 h-8 rounded-lg bg-[#0f2942] dark:bg-teal-500/15 dark:border dark:border-teal-500/30 flex items-center justify-center shrink-0 shadow-xs">
             <svg
               width="16"
@@ -76,18 +73,16 @@ function SidebarBody({
           )}
         </div>
 
-        {/* Desktop collapse button */}
-        {onToggleCollapse && (
+        {onToggleCollapse && !collapsed && (
           <button
             onClick={onToggleCollapse}
-            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            title="Collapse sidebar"
             className="hidden md:flex items-center justify-center w-7 h-7 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
           >
-            {collapsed ? <PanelLeftOpen size={15} /> : <PanelLeftClose size={15} />}
+            <PanelLeftClose size={15} />
           </button>
         )}
 
-        {/* Mobile close button */}
         {onCloseMobile && (
           <button
             onClick={onCloseMobile}
@@ -127,7 +122,6 @@ function SidebarBody({
                         : "text-slate-600 dark:text-slate-400 font-medium hover:bg-slate-100/80 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100"
                     }`}
                   >
-                    {/* Left active indicator bar */}
                     {active && (
                       <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-teal-600 dark:bg-teal-400" />
                     )}
@@ -163,72 +157,18 @@ function SidebarBody({
         ))}
       </nav>
 
-      {/* Bottom API Status Card */}
-      <div className="p-3 border-t border-slate-200/80 dark:border-slate-800/80 shrink-0">
-        {collapsed ? (
-          <div
-            title={`API ${statusLabel} · ${health?.model_name || "XGBoost (log1p Duan)"}`}
-            className="flex justify-center py-1.5"
+      {/* Expand button at bottom when collapsed */}
+      {onToggleCollapse && collapsed && (
+        <div className="p-3 border-t border-slate-200/80 dark:border-slate-800/80 flex justify-center shrink-0">
+          <button
+            onClick={onToggleCollapse}
+            title="Expand sidebar"
+            className="flex items-center justify-center w-9 h-9 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
           >
-            <span
-              className={`w-2.5 h-2.5 rounded-full ${
-                isOnline
-                  ? "bg-emerald-500"
-                  : apiError
-                    ? "bg-rose-500"
-                    : "bg-amber-500"
-              }`}
-            />
-          </div>
-        ) : (
-          <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#0b1120] border border-slate-200/70 dark:border-slate-800 space-y-2">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-slate-700 dark:text-slate-200">
-                FastAPI Engine
-              </span>
-              <span
-                className={`inline-flex items-center gap-1.5 text-[11px] font-medium ${
-                  isOnline
-                    ? "text-emerald-600 dark:text-emerald-400"
-                    : apiError
-                      ? "text-rose-600 dark:text-rose-400"
-                      : "text-amber-600 dark:text-amber-400"
-                }`}
-              >
-                <span className="relative flex h-2 w-2">
-                  {isOnline && (
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                  )}
-                  <span
-                    className={`relative inline-flex rounded-full h-2 w-2 ${
-                      isOnline
-                        ? "bg-emerald-500"
-                        : apiError
-                          ? "bg-rose-500"
-                          : "bg-amber-500"
-                    }`}
-                  />
-                </span>
-                {statusLabel}
-              </span>
-            </div>
-
-            <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate">
-              {health?.model_name || "XGBoost (log1p Duan)"}
-            </div>
-
-            <a
-              href={`${API_BASE_URL}/docs`}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 text-[11px] font-medium text-teal-700 dark:text-teal-400 hover:underline pt-0.5"
-            >
-              Swagger API Docs
-              <ExternalLink size={11} />
-            </a>
-          </div>
-        )}
-      </div>
+            <PanelLeftOpen size={16} />
+          </button>
+        </div>
+      )}
     </div>
   );
 }
@@ -236,8 +176,6 @@ function SidebarBody({
 export default function Sidebar({
   activePage,
   onNavigate,
-  health,
-  apiError,
   collapsed,
   onToggleCollapse,
   mobileOpen,
@@ -245,7 +183,6 @@ export default function Sidebar({
 }) {
   return (
     <>
-      {/* Desktop Sticky Sidebar */}
       <aside
         className={`hidden md:block shrink-0 sticky top-0 h-screen transition-all duration-200 ${
           collapsed ? "w-[74px]" : "w-64"
@@ -254,14 +191,11 @@ export default function Sidebar({
         <SidebarBody
           activePage={activePage}
           onNavigate={onNavigate}
-          health={health}
-          apiError={apiError}
           collapsed={collapsed}
           onToggleCollapse={onToggleCollapse}
         />
       </aside>
 
-      {/* Mobile Slide-Over Drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 md:hidden flex">
           <div
@@ -272,8 +206,6 @@ export default function Sidebar({
             <SidebarBody
               activePage={activePage}
               onNavigate={onNavigate}
-              health={health}
-              apiError={apiError}
               collapsed={false}
               onCloseMobile={onCloseMobile}
             />
